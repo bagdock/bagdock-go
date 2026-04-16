@@ -94,14 +94,74 @@ if err != nil {
 }
 ```
 
+## Authentication
+
+The SDK supports three authentication modes: API keys, OAuth access tokens, and OAuth2 client credentials.
+
+### API key
+
+```go
+client := bagdock.New("sk_live_...")
+```
+
+### OAuth access token
+
+```go
+client := bagdock.NewWithAccessToken("eyJhbGciOiJSUzI1NiIs...")
+```
+
+### Client credentials
+
+```go
+client := bagdock.NewWithClientCredentials(
+    "oac_your_client_id",
+    "bdok_secret_your_secret",
+    []string{"facilities:read", "contacts:read"},
+    nil, // default endpoints
+)
+```
+
+### OAuth2 helpers
+
+These helpers support authorization code (with PKCE) and device code flows. They are also useful for **connect webviews** in external integrations—such as access control, security, and insurance—where you need to obtain tokens without embedding long-lived secrets in user-facing code.
+
+```go
+import (
+    "context"
+    "fmt"
+
+    bagdock "github.com/bagdock/bagdock-go/bagdock"
+)
+
+ctx := context.Background()
+
+pkce, _ := bagdock.GeneratePKCE()
+url := bagdock.BuildAuthorizeURL("oac_...", "https://your-app.com/callback", pkce.CodeChallenge, "openid contacts:read", "", nil)
+
+tokens, _ := bagdock.ExchangeCode(ctx, "oac_...", code, redirectURI, pkce.CodeVerifier, "", nil)
+
+device, _ := bagdock.DeviceAuthorize(ctx, "bagdock-cli", "developer:read", nil)
+fmt.Printf("Open %s and enter: %s\n", device.VerificationURI, device.UserCode)
+deviceTokens, _ := bagdock.PollDeviceToken(ctx, "bagdock-cli", device.DeviceCode, device.Interval, 600, nil)
+```
+
 ## Configuration
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `apiKey` | `string` | — | **Required.** Your Bagdock API key |
+| `bagdock.New(apiKey)` | `string` | — | API key client |
+| `bagdock.NewWithAccessToken(token)` | `string` | — | OAuth access token client |
+| `bagdock.NewWithClientCredentials(clientID, clientSecret, scopes, endpoints)` | `string`, `string`, `[]string`, `*Endpoints` | `nil` endpoints = defaults | OAuth2 client credentials client |
 | `WithBaseURL(url)` | `ClientOption` | `https://api.bagdock.com/api/v1` | API base URL |
 | `WithTimeout(d)` | `ClientOption` | `30s` | Request timeout |
 | `WithHTTPClient(c)` | `ClientOption` | Default | Custom HTTP client |
+
+## Documentation
+
+- [Full documentation](https://bagdock.com/docs)
+- [Go SDK quickstart](https://bagdock.com/docs/sdks/go)
+- [API reference](https://bagdock.com/docs/api)
+- [OAuth2 / OIDC guide](https://bagdock.com/docs/auth/oauth2)
 
 ## License
 
