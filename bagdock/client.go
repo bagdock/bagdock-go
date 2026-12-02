@@ -16,7 +16,7 @@ const (
 	defaultTimeout     = 30 * time.Second
 	defaultMaxRetries  = 3
 	maxRetryCap        = 5
-	userAgent          = "bagdock-go/0.1.0"
+	userAgent          = "bagdock-go/0.2.0"
 )
 
 type authMode int
